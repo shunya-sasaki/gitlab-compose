@@ -1,0 +1,51 @@
+services:
+  nginx:
+    image: nginx:1.31.8-alpine3.24-slim
+    networks:
+      default:
+      entry-net:
+        aliases:
+          - gitlab
+    restart: always
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - app
+
+  app:
+    image: gitlab/gitlab-ce:19.5.5-ce.0
+    restart: always
+    hostname: '${DOMAIN:-localhost}'
+    shm_size: '256m'
+    environment:
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url '${ROOT_URL:-http://localhost/gitlab}'
+        
+        nginx['listen_port'] = 80
+        nginx['listen_https'] = false
+        
+        gitlab_rails['gitlab_ssh_host'] = '${SSH_DOMAIN:-localhost}'
+        gitlab_rails['gitlab_ssh_user'] = 'gitlab'
+        gitlab_rails['gitlab_shell_ssh_port'] = 22
+        
+        puma['worker_processes'] = 0
+        sidekiq['concurrency'] = 5
+        prometheus_monitoring['enable'] = false
+    volumes:
+      - gitlab-config:/etc/gitlab:rw
+      - gitlab-logs:/var/log/gitlab:rw
+      - gitlab-data:/var/opt/gitlab:rw
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+
+volumes:
+  gitlab-config:
+  gitlab-logs:
+  gitlab-data:
+
+networks:
+  default:
+    name: gitlab-net
+  entry-net:
+    name: entry-net
+    external: true
