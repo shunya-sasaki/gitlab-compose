@@ -14,6 +14,8 @@ services:
 
   app:
     image: gitlab/gitlab-ce:19.5.5-ce.0
+    # Fixed name so the host SSH shims can `docker exec` into it
+    container_name: gitlab
     restart: always
     hostname: '${DOMAIN:-localhost}'
     shm_size: '256m'
@@ -25,7 +27,7 @@ services:
         nginx['listen_https'] = false
         
         gitlab_rails['gitlab_ssh_host'] = '${SSH_DOMAIN:-localhost}'
-        gitlab_rails['gitlab_ssh_user'] = 'git'
+        gitlab_rails['gitlab_ssh_user'] = 'gitlab'
         gitlab_rails['gitlab_shell_ssh_port'] = 22
         
         puma['worker_processes'] = 0
