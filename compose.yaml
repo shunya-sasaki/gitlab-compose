@@ -13,7 +13,7 @@ services:
       - app
 
   app:
-    image: gitlab/gitlab-ce:19.5.5-ce.0
+    image: gitlab/gitlab-ce:19.5.9-ce.0
     # Fixed name so the host SSH shims can `docker exec` into it
     container_name: gitlab
     restart: always
